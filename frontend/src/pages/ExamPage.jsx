@@ -325,11 +325,17 @@ function ExamPage() {
             {/* Stats Row */}
             <div className="grid grid-cols-3 gap-3 w-full mb-6">
               <div className="bg-white rounded-xl px-3 py-3 border border-gray-200 text-center">
-                <p className="text-lg font-bold text-emerald-600">{submitResult.score}</p>
+                <p className="text-lg font-bold text-emerald-600">{answers.filter((a) => {
+                  const q = questions.find((q) => q._id === a.questionId);
+                  return q && a.selectedAnswer === q.correctAnswer;
+                }).length}</p>
                 <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Correct</p>
               </div>
               <div className="bg-white rounded-xl px-3 py-3 border border-gray-200 text-center">
-                <p className="text-lg font-bold text-red-500">{(questions.length || 0) - (submitResult.score || 0)}</p>
+                <p className="text-lg font-bold text-red-500">{answers.filter((a) => {
+                  const q = questions.find((q) => q._id === a.questionId);
+                  return q && a.selectedAnswer !== q.correctAnswer;
+                }).length + (questions.length - answers.length)}</p>
                 <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Wrong</p>
               </div>
               <div className="bg-white rounded-xl px-3 py-3 border border-gray-200 text-center">

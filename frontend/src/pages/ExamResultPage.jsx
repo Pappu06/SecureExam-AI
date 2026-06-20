@@ -184,9 +184,7 @@ function ExamResultPage() {
   }
 
   const pct = result.percentage ?? 0;
-  const correct = result.score ?? 0;
   const total = result.totalQuestions ?? 0;
-  const incorrect = total - correct;
   const questions = result.questions || [];
   const studentAnswers = result.answers || [];
 
@@ -208,8 +206,10 @@ function ExamResultPage() {
     };
   });
 
-  // Count unanswered
+  // Derive correct/incorrect/unanswered counts from actual question analysis
   const unansweredCount = questionAnalysis.filter((q) => q.isUnanswered).length;
+  const correct = questionAnalysis.filter((q) => q.isCorrect && !q.isUnanswered).length;
+  const incorrect = questionAnalysis.filter((q) => !q.isCorrect && !q.isUnanswered).length;
 
   // Filter questions
   const filteredQuestions = questionAnalysis.filter((q) => {
@@ -331,6 +331,47 @@ function ExamResultPage() {
                   />
                 </div>
               </div>
+
+              {/* Marks Breakdown */}
+              {(() => {
+                const totalMarks = questions.reduce((sum, q) => sum + (q.marks || 1), 0);
+                const obtainedMarks = result.score ?? 0;
+                const marksPct = totalMarks > 0 ? Math.round((obtainedMarks / totalMarks) * 100) : 0;
+                return (
+                  <div className="mt-6 bg-gradient-to-r from-indigo-50 via-blue-50 to-indigo-50 border border-indigo-200 rounded-xl p-5">
+                    <div className="flex items-center gap-2 mb-4">
+                      <svg className="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
+                      </svg>
+                      <h3 className="text-sm font-semibold text-indigo-900">Marks Breakdown</h3>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div className="bg-white rounded-xl p-4 border border-indigo-100 text-center shadow-sm">
+                        <p className={`text-3xl font-bold ${pctColor(marksPct)}`}>{obtainedMarks}</p>
+                        <p className="text-xs text-gray-500 mt-1 font-medium">Obtained Marks</p>
+                      </div>
+                      <div className="bg-white rounded-xl p-4 border border-indigo-100 text-center shadow-sm">
+                        <p className="text-3xl font-bold text-indigo-700">{totalMarks}</p>
+                        <p className="text-xs text-gray-500 mt-1 font-medium">Total Marks</p>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-xs mb-1.5">
+                        <span className="text-indigo-700 font-medium">{obtainedMarks} / {totalMarks} marks</span>
+                        <span className={`font-semibold ${pctColor(marksPct)}`}>{marksPct}%</span>
+                      </div>
+                      <div className="w-full h-3 bg-indigo-100 rounded-full overflow-hidden">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${marksPct}%` }}
+                          transition={{ duration: 1, ease: "easeOut", delay: 0.7 }}
+                          className={`h-full rounded-full ${pctBg(marksPct)}`}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Meta Info Row */}
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
